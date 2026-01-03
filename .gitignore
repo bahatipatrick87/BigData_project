@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+*.env
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store
+
+# Big Data / Local Data
+data/raw/
+*.parquet
+*.csv
+!data/creditcard.csv # Keep sample if needed, usually ignore
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoint/
+
+# Logs
+*.log
+logs/
+
+# Docker
+docker-data/
+
+# Presentation
+*.pptx
+*.pdf
+# Keep generated HTML/Assets if desired

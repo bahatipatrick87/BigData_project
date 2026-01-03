@@ -1,0 +1,180 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+% Page Geometry
+\geometry{margin=1in}
+
+% Colors
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+% Code Style
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% Title Page
+\title{
+    \vspace{2in}
+    \textbf{\Huge Real-Time Fraud Detection System} \\
+    \vspace{0.5in}
+    \Large Big Data Project Report \\
+    \vspace{0.2in}
+    \small Using Apache Kafka, Spark Structured Streaming, and Hadoop
+}
+\author{Project Team}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+Financial fraud is a critical issue that requires immediate detection. Traditional batch processing systems are too slow to stop fraud before it happens. This project implements a \textbf{Real-Time Fraud Detection Pipeline} capable of processing thousands of transactions per second with millisecond latency.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/cover.png}
+    \caption{System Concept: Cyber Security Data Flow}
+\end{figure}
+
+\section{Problem Statement}
+In the modern digital economy, credit card fraud occurs instantly. The challenge is to:
+\begin{itemize}
+    \item Ingest massive streams of transaction data.
+    \item Apply Machine Learning models in real-time.
+    \item Detect and block fraudulent transactions immediately.
+    \item Scale horizontally to handle peak loads.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/fraud_concept.png}
+    \caption{The Challenge: Detecting malicious patterns in real-time}
+\end{figure}
+
+\section{System Architecture}
+The system follows a \textbf{Lambda Architecture} pattern using the following components:
+
+\subsection{1. Ingestion Layer (Apache Kafka)}
+Acts as a high-throughput buffer. Producers simulate credit card swipes and push JSON data to the `transactions` topic.
+
+\subsection{2. Processing Layer (Spark Streaming)}
+Spark Structured Streaming reads from Kafka. It performs:
+\begin{itemize}
+    \item \textbf{ETL}: Parsing JSON and Feature Engineering.
+    \item \textbf{Inference}: Loading the pre-trained Logistic Regression model from HDFS and scoring transactions.
+    \item \textbf{Alerting}: Filtering for `prediction=1` (Fraud) and sending alerts to the `fraud-alerts` topic.
+\end{itemize}
+
+\subsection{3. Storage Layer (Hadoop HDFS)}
+Serves two purposes:
+\begin{itemize}
+    \item \textbf{Model Repository}: Stores the trained Spark ML pipelines.
+    \item \textbf{Data Lake}: Archiving all processed batches in Parquet format for historical analysis.
+\end{itemize}
+
+\section{Implementation Details}
+
+\subsection{Kafka Producer (Python)}
+The producer simulates transactions and sends them to the Kafka broker.
+
+\begin{lstlisting}[language=Python, caption=Producer Code Snippet]
+producer = KafkaProducer(
+    bootstrap_servers=['kafka:29092'],
+    value_serializer=lambda x: json.dumps(x).encode('utf-8')
+)
+
+# Simulate streaming
+for index, row in df.iterrows():
+    transaction = row.to_dict()
+    producer.send('transactions', value=transaction)
+    time.sleep(0.01) # Simulate real-time delay
+\end{lstlisting}
+
+\subsection{Spark Streaming Logic}
+The core logic connects to Kafka, loads the model, and distinguishes fraud.
+
+\begin{lstlisting}[language=Python, caption=Spark Streaming Logic]
+# Read from Kafka
+df_kafka = spark.readStream \
+    .format("kafka") \
+    .option("kafka.bootstrap.servers", "kafka:29092") \
+    .option("subscribe", "transactions") \
+    .load()
+
+# Load Model from HDFS
+model = PipelineModel.load("hdfs://namenode:9000/fraud/models/best_model")
+
+# Predict
+predictions = model.transform(df_features)
+
+# Write Stream (Foreach Batch)
+query = predictions.writeStream \
+    .foreachBatch(process_batch) \
+    .start()
+\end{lstlisting}
+
+\section{Results and Performance}
+
+\subsection{Model Evaluation}
+Two models were trained and compared:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Metric} & \textbf{Random Forest} & \textbf{Logistic Regression} \\ \hline
+Accuracy & 99.93\% & 99.91\% \\ \hline
+AUC-ROC & 0.9558 & \textbf{0.9695} \\ \hline
+Precision & 0.9992 & 0.9990 \\ \hline
+\end{tabular}
+\caption{Model Comparison}
+\end{table}
+
+\textbf{Logistic Regression} was selected as the production model due to its superior AUC-ROC score (0.9695), indicating better separation capability between fraud and normal classes across different probability thresholds.
+
+\subsection{Confusion Matrix}
+The performance on the test set was as follows:
+\begin{itemize}
+    \item \textbf{True Negatives (TN)}: 56,535
+    \item \textbf{False Positives (FP)}: 8
+    \item \textbf{False Negatives (FN)}: 40
+    \item \textbf{True Positives (TP)}: 67
+\end{itemize}
+
+\section{Conclusion}
+The project successfully demonstrates a scalable, real-time fraud detection pipeline. By integrating Kafka, Spark, and Hadoop, the system achieves the goal of immediate fraud identification, providing a robust foundation for financial security applications.
+
+\end{document}

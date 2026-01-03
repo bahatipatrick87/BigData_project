@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection System - Project Overview</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reset.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css" id="theme">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/monokai.min.css">
+    <style>
+        .reveal h1,
+        .reveal h2,
+        .reveal h3 {
+            text-transform: none;
+        }
+
+        .reveal code {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .mermaid {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .title-slide {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('assets/cover.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .reveal section img {
+            border: none;
+            box-shadow: none;
+        }
+
+        .feature-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="reveal">
+        <div class="slides">
+            <!-- Slide 1: Title -->
+            <section class="title-slide" data-state="title">
+                <h1>Real-Time Fraud Detection</h1>
+                <h3>At Scale</h3>
+                <p>A Lambda Architecture Implementation</p>
+                <p><small>Powered by Apache Kafka, Spark, & Hadoop</small></p>
+            </section>
+
+            <!-- Slide 2: The Problem -->
+            <section>
+                <h2>🚨 The Challenge</h2>
+                <div style="display: flex; justify-content: space-around;">
+                    <div class="feature-box fragment">
+                        <h3>Speed</h3>
+                        <p>Fraud happens in milliseconds.</p>
+                    </div>
+                    <div class="feature-box fragment">
+                        <h3>Volume</h3>
+                        <p>Thousands of transactions per second.</p>
+                    </div>
+                    <div class="feature-box fragment">
+                        <h3>Accuracy</h3>
+                        <p>Must distinguish real users from thieves.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 3: The Solution Architecture -->
+            <section>
+                <h2>🏗️ The "Fraud Police" Pipeline</h2>
+                <div class="mermaid">
+                    graph LR
+                    A[Credit Card Swipe] -->|Producer| B(Kafka Buffer)
+                    B -->|Stream| C{Spark Processing}
+                    D[(Hadoop Brain)] -->|Load Model| C
+                    C -->|Archive| D
+                    C -->|Alert| E[Live Dashboard]
+                    style C fill:#f96,stroke:#333,stroke-width:2px
+                    style B fill:#61dafb,stroke:#333,stroke-width:2px
+                    style D fill:#f1c40f,stroke:#333,stroke-width:2px
+                </div>
+            </section>
+
+            <!-- Slide 4: Kafka (Ingestion) -->
+            <section>
+                <h2>1. The Nervous System (Kafka)</h2>
+                <p>Acts as a high-speed buffer to handle massive traffic spikes.</p>
+                <pre><code class="python" data-trim data-noescape>
+# Spark connects to Kafka Stream
+df_kafka = spark.readStream \
+    .format("kafka") \
+    .option("kafka.bootstrap.servers", "kafka:29092") \
+    .option("subscribe", "transactions") \
+    .load()
+                </code></pre>
+            </section>
+
+            <!-- Slide 5: Spark (The Brain) -->
+            <section>
+                <h2>2. The Brain (Spark Streaming)</h2>
+                <p>Loads the AI model from Hadoop and evaluates transactions in real-time.</p>
+                <pre><code class="python" data-trim data-noescape>
+# Load AI Model from Hadoop
+model = PipelineModel.load("hdfs://namenode:9000/fraud/models/lr_model")
+
+# Predict Fraud in Real-Time
+predictions = model.transform(df_ready)
+                </code></pre>
+            </section>
+
+            <!-- Slide 6: Hadoop (Memory) -->
+            <section>
+                <h2>3. The Vault (Hadoop HDFS)</h2>
+                <ul>
+                    <li class="fragment">Stores the trained Machine Learning Models.</li>
+                    <li class="fragment">Archives all transaction history (Parquet format).</li>
+                    <li class="fragment">Enables data replay and historical analysis.</li>
+                </ul>
+                <div class="fragment">
+                    <pre><code class="bash">hdfs dfs -ls /fraud/archive</code></pre>
+                    <small>Verifiable Proof of Archiving</small>
+                </div>
+            </section>
+
+            <!-- Slide 7: Live Demo Placeholder -->
+            <section>
+                <h2>📊 Live Dashboard</h2>
+                <p>Real-time visualization of blocked transactions.</p>
+                <div
+                    style="width: 800px; height: 400px; background: #222; margin: 0 auto; display: flex; align-items: center; justify-content: center; border: 2px dashed #555;">
+                    <p style="color: #aaa;">[Place your Dashboard Screenshot Here]</p>
+                </div>
+                <p><small>Powered by Streamlit</small></p>
+            </section>
+
+            <!-- Slide 8: Future Improvements -->
+            <section>
+                <h2>🔮 Future Roadmap</h2>
+                <ul>
+                    <li><strong>Schema Registry</strong>: To enforce data types strictness.</li>
+                    <li><strong>Delta Lake</strong>: For ACID transactions on HDFS.</li>
+                    <li><strong>Kubernetes</strong>: For auto-scaling the Spark cluster.</li>
+                </ul>
+            </section>
+
+            <!-- Slide 9: Thank You -->
+            <section>
+                <h2>Thank You</h2>
+                <p>Questions?</p>
+                <p><small>Project: Big Data Fraud Detection</small></p>
+            </section>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/highlight/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            plugins: [RevealHighlight]
+        });
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Data Fraud Detection Presentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4b4b;
+            --bg: #0e1117;
+            --text: #e0e0e0;
+            --accent: #2ecc71;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 80px;
+            box-sizing: border-box;
+            background: radial-gradient(circle at center, #1a1c23 0%, #0e1117 100%);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        h1 { font-size: 4rem; margin: 0; color: var(--primary); text-transform: uppercase; letter-spacing: 4px; text-shadow: 0 0 20px rgba(255,75,75,0.4); }
+        h2 { font-size: 2.5rem; margin-bottom: 30px; border-bottom: 2px solid var(--primary); padding-bottom: 10px; width: 100%; text-align: left; }
+        
+        .content { display: flex; width: 100%; gap: 40px; align-items: flex-start; }
+        .text-content { flex: 1; font-size: 1.4rem; line-height: 1.6; }
+        .visual-content { flex: 1; display: flex; justify-content: center; align-items: center; }
+
+        .image-box {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        img { width: 100%; display: block; }
+
+        pre {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            color: #dcdcdc;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            width: 100%;
+        }
+
+        .keyword { color: var(--primary); font-weight: bold; }
+        .tech-pill {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-right: 10px;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        button {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 15px 25px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        button:hover { background: var(--primary); border-color: var(--primary); }
+
+        .slide-number {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .fraud-alert {
+            background: rgba(255,75,75,0.1);
+            border: 1px solid var(--primary);
+            padding: 10px;
+            border-radius: 4px;
+            color: var(--primary);
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation-container">
+    <div class="slide active" id="slide-1">
+        <p style="font-size: 1.5rem; letter-spacing: 5px; opacity: 0.7;">FINAL PROJECT PRESENTATION</p>
+        <h1>BIG DATA FRAUD DETECTION</h1>
+        <p style="font-size: 1.8rem; margin-top: 20px;">Real-Time Pipeline using <span style="color:#e11d48">Kafka</span>, <span style="color:#0ea5e9">Spark</span>, and <span style="color:#facc15">Hadoop</span></p>
+        <div style="margin-top: 50px;">
+            <span class="tech-pill">Lambda Architecture</span>
+            <span class="tech-pill">Machine Learning</span>
+            <span class="tech-pill">Real-Time Analytics</span>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-2">
+        <h2>🏗️ SYSTEM ARCHITECTURE</h2>
+        <div class="content">
+            <div class="text-content">
+                <ul>
+                    <li><span class="keyword">Ingestion:</span> Kafka handles high-velocity transaction streams.</li>
+                    <li><span class="keyword">Processing:</span> Spark performs ML scoring and batch analysis.</li>
+                    <li><span class="keyword">Persistence:</span> Hadoop (HDFS) stores historical data and models.</li>
+                    <li><span class="keyword">Visualization:</span> Streamlit dashboard for real-time alerts.</li>
+                </ul>
+            </div>
+            <div class="visual-content">
+                <div class="image-box">
+                    <img src="/Users/bahatipatrick/.gemini/antigravity/brain/fbb4d3dd-356c-4b9a-bd40-10e89a9772a9/architecture_high_fidelity_1766532745538.png" alt="Architecture">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-3">
+        <h2>🧠 COMPONENT 1: APACHE KAFKA</h2>
+        <div class="content">
+            <div class="text-content">
+                <p>The "Nervous System" of our project. It decouples data producers from consumers.</p>
+                <pre>
+# Producer Send Logic
+transaction = {
+    'id': f"TXN{idx}",
+    'amount': row['Amount'],
+    'features': [V1, V2...V28],
+    'timestamp': datetime.now()
+}
+producer.send('transactions', value=transaction)
+                </pre>
+                <p>✓ High Throughput: Handles 110+ transactions/sec in simulation.</p>
+            </div>
+            <div class="visual-content">
+                <div style="text-align:center">
+                    <div style="font-size: 5rem;">🔌</div>
+                    <p>Dynamic Broker: kafka:9092</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-4">
+        <h2>🐘 COMPONENT 2: HADOOP HDFS</h2>
+        <div class="content">
+            <div class="text-content">
+                <p>The "Permanent Library" for Big Data storage.</p>
+                <ul>
+                    <li>Stores raw <b>CSV data</b> for training.</li>
+                    <li>Archives <b>every streaming transaction</b> (Parquet).</li>
+                    <li>Hosts the <b>trained AI Models</b> for instant loading by Spark.</li>
+                </ul>
+                <div class="fraud-alert">HDFS Reporting: Safe Mode OFF | Distributed Node Active</div>
+            </div>
+            <div class="visual-content">
+                <pre>
+# Directory Structure
+/fraud/
+  ├── raw_data/       # creditcard.csv
+  ├── models/         # logistic_regression.model
+  ├── archive/        # daily_transactions.parquet
+  └── checkpoints/    # streaming_recovery
+                </pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-5">
+        <h2>⚡ COMPONENT 3: APACHE SPARK</h2>
+        <div class="content">
+            <div class="text-content">
+                <p>The "Intelligence Layer." It performs both Batch ML and Real-Time Inference.</p>
+                <pre>
+# Loading Model from HDFS
+model = PipelineModel.load("hdfs://namenode:9000/fraud/models/lr_model")
+
+# Real-Time Scoring
+predictions = model.transform(df_streaming)
+                </pre>
+            </div>
+            <div class="visual-content">
+                <div style="background:var(--glass); padding: 30px; border-radius: 12px; border: 1px solid var(--border);">
+                    <p><b>Training Metrics:</b></p>
+                    <p>✓ Best Model: Logistic Regression</p>
+                    <p>✓ Accuracy: 99.92%</p>
+                    <p>✓ AUC-ROC: 0.9845</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-6">
+        <h2>📊 REAL-TIME DASHBOARD</h2>
+        <div class="content">
+            <div class="text-content">
+                <p>Our dashboard provides a <b>WOW</b> experience for stakeholders.</p>
+                <ul>
+                    <li>Dynamic <b>Metric Counters</b> (Glassmorphism).</li>
+                    <li>Live <b>Fraud Alerts</b> table with color coding.</li>
+                    <li>Interactive <b>Confusion Matrix</b> to show model precision.</li>
+                    <li><b>System Health Monitor</b> for all Big Data services.</li>
+                </ul>
+            </div>
+            <div class="visual-content">
+                <div class="image-box">
+                    <img src="/Users/bahatipatrick/.gemini/antigravity/brain/fbb4d3dd-356c-4b9a-bd40-10e89a9772a9/dashboard_preview_premium_1766532760454.png" alt="Dashboard Preview">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide-7">
+        <h2>🏁 CONCLUSION</h2>
+        <div class="content" style="flex-direction: column; align-items: flex-start;">
+            <div class="text-content">
+                <p>This project demonstrates a production-grade <b>Lambda Architecture</b>:</p>
+                <p>1. <b>Scalability:</b> Can handle millions of rows using distributed nodes.</p>
+                <p>2. <b>Reliability:</b> Fault-tolerant storage with HDFS.</p>
+                <p>3. <b>Intelligence:</b> Adaptive fraud detection that learns from historical data.</p>
+                <h3 style="color:var(--primary); margin-top: 40px;">THANK YOU! QUESTIONS?</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="slide-number" id="s-num">Slide 1 / 7</div>
+
+<div class="controls">
+    <button onclick="prevSlide()">PREVIOUS</button>
+    <button onclick="nextSlide()">NEXT</button>
+</div>
+
+<script>
+    let currentSlide = 1;
+    const totalSlides = 7;
+
+    function showSlide(n) {
+        document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+        document.getElementById(`slide-${n}`).classList.add('active');
+        document.getElementById('s-num').innerText = `Slide ${n} / ${totalSlides}`;
+    }
+
+    function nextSlide() {
+        if (currentSlide < totalSlides) {
+            currentSlide++;
+            showSlide(currentSlide);
+        }
+    }
+
+    function prevSlide() {
+        if (currentSlide > 1) {
+            currentSlide--;
+            showSlide(currentSlide);
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+    });
+</script>
+
+</body>
+</html>

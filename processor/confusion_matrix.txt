@@ -1,0 +1,17 @@
+
+CONFUSION MATRIX - LOGISTIC REGRESSION
+======================================
+Timestamp: 2025-12-30 19:30:01
+Model: Logistic Regression
+
+                 Predicted: NO (0)   | Predicted: YES (1)
+               -----------------------------------------
+Actual: NO (0) | TN: 56535           | FP: 8              
+               -----------------------------------------
+Actual: YES (1)| FN: 40              | TP: 67             
+               -----------------------------------------
+
+Metrics:
+- Precision: 0.8933
+- Recall:    0.6262
+======================================
