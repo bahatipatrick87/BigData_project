@@ -1,20 +1,20 @@
 {
-    "timestamp": "2025-12-30 19:29:36",
+    "timestamp": "2026-01-07 22:33:16",
     "models": {
         "random_forest": {
-            "training_time_seconds": 6.19,
-            "auc_roc": 0.955822,
-            "auc_pr": 0.789756,
-            "accuracy": 0.999312,
-            "precision": 0.999275,
-            "recall": 0.999312,
-            "f1_score": 0.999282,
-            "num_trees": 50
+            "training_time_seconds": 5.04,
+            "auc_roc": 0.9446,
+            "auc_pr": 0.774041,
+            "accuracy": 0.999206,
+            "precision": 0.999153,
+            "recall": 0.999206,
+            "f1_score": 0.999158,
+            "num_trees": 10
         },
         "logistic_regression": {
-            "training_time_seconds": 3.91,
-            "auc_roc": 0.969503,
-            "auc_pr": 0.717395,
+            "training_time_seconds": 3.25,
+            "auc_roc": 0.969514,
+            "auc_pr": 0.717394,
             "accuracy": 0.999153,
             "precision": 0.999093,
             "recall": 0.999153,
@@ -30,52 +30,52 @@
     },
     "comparison": {
         "auc_roc": {
-            "random_forest": 0.955822,
-            "logistic_regression": 0.969503,
+            "random_forest": 0.9446,
+            "logistic_regression": 0.969514,
             "winner": "Logistic Regression",
-            "difference": 0.013681
+            "difference": 0.024914
         },
         "auc_pr": {
-            "random_forest": 0.789756,
-            "logistic_regression": 0.717395,
+            "random_forest": 0.774041,
+            "logistic_regression": 0.717394,
             "winner": "Random Forest",
-            "difference": 0.072361
+            "difference": 0.056646
         },
         "accuracy": {
-            "random_forest": 0.999312,
+            "random_forest": 0.999206,
             "logistic_regression": 0.999153,
             "winner": "Random Forest",
-            "difference": 0.000159
+            "difference": 5.3e-05
         },
         "precision": {
-            "random_forest": 0.999275,
+            "random_forest": 0.999153,
             "logistic_regression": 0.999093,
             "winner": "Random Forest",
-            "difference": 0.000182
+            "difference": 6e-05
         },
         "recall": {
-            "random_forest": 0.999312,
+            "random_forest": 0.999206,
             "logistic_regression": 0.999153,
             "winner": "Random Forest",
-            "difference": 0.000159
+            "difference": 5.3e-05
         },
         "f1_score": {
-            "random_forest": 0.999282,
+            "random_forest": 0.999158,
             "logistic_regression": 0.999078,
             "winner": "Random Forest",
-            "difference": 0.000204
+            "difference": 8e-05
         },
         "training_time_s": {
-            "random_forest": 6.1916,
-            "logistic_regression": 3.9051,
+            "random_forest": 5.0417,
+            "logistic_regression": 3.2472,
             "winner": "Logistic Regression",
-            "difference": 2.2866
+            "difference": 1.7945
         }
     },
     "best_model": {
         "name": "logistic_regression",
-        "auc_roc": 0.969503,
-        "improvement_over_other": 0.013681
+        "auc_roc": 0.969514,
+        "improvement_over_other": 0.024914
     },
     "dataset": {
         "total_records": 284807,

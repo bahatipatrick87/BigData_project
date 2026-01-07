@@ -189,6 +189,18 @@ services:
     networks:
       - bigdata-net
 
+  notification-service:
+    build: ./monitoring
+    container_name: notification-service
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      - KAFKA_BROKER=kafka:29092
+    restart: always
+    networks:
+      - bigdata-net
+
 networks:
   bigdata-net:
     driver: bridge

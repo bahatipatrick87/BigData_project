@@ -12,17 +12,28 @@ echo "📦 Kafka Connector: 3.5.0"
 echo "🔗 Kafka Broker: kafka:29092"
 echo "📊 Input Topic: transactions"
 echo "🚨 Output Topic: fraud-alerts"
-# Pre-flight check: Ensure Kafka DNS is resolvable inside the container
+# 🛠️ PERMANENT FIX: Auto-Cleanup Phase
+echo "🧹 Cleaning up stale sessions to ensure a perfect start..."
+
+# 1. Kill any existing streaming processes inside the container
+docker exec jupyter-spark pkill -f 05_streaming_prediction.py >/dev/null 2>&1
+
+# 2. Clear HDFS checkpoints (The root cause of Concurrent Update error)
+docker exec namenode hdfs dfs -rm -r /fraud/checkpoints/streaming_job >/dev/null 2>&1
+
+echo "✅ Cleanup complete. Environment is fresh."
+
+# 3. Network Check
 echo "🔍 Checking Kafka DNS resolution..."
 docker exec jupyter-spark python3 -c "import socket; 
 try:
     socket.gethostbyname('kafka')
     print('✅ Kafka DNS: OK')
-except Exception as e:
-    print(f'❌ Kafka DNS: FAIL ({e})')
-    exit(1)
-" || { echo "❌ Aborting: Kafka is not resolvable. Please check if kafka-fraud is running."; exit 1; }
-
+except:
+    import sys
+    print('❌ Kafka DNS: FAIL')
+    sys.exit(1)
+" || { echo "❌ Aborting: Network issue."; exit 1; }
 echo ""
 
 # Run the streaming job

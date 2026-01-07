@@ -178,6 +178,22 @@ Random Forest has better AUC-PR (0.7898 vs 0.7174), which is important for imbal
 
 ---
 
+## Presentation Guide: Understanding Model Metrics
+
+Use this table during your presentation to explain the business impact of each metric.
+
+| Metric | Business Meaning | Target |
+| :--- | :--- | :--- |
+| **F1-Score** | Overall performance balance | **High** |
+| **AUC-ROC** | Ability to separate Fraud from Normal | **> 0.90** |
+| **Recall** | Safety: Catching as many thieves as possible | **Crucial** |
+| **Precision** | Efficiency: Not annoying good customers | **Important** |
+| **Accuracy** | General correctness (can be misleading) | **Ignore** |
+
+**In your latest run:** Your **Logistic Regression** won on AUC-ROC (**0.9695**), which proves it is incredibly good at identifying the "patterns" of fraud!
+
+---
+
 ## Files Generated
 
 1. **training_results.json** - Complete training results in JSON format

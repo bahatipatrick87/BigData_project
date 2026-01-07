@@ -1,0 +1,2 @@
+Class: 0, Count: 284315, Avg Amount: 88.29
+Class: 1, Count: 492, Avg Amount: 122.21

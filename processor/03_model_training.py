@@ -108,7 +108,7 @@ f1_evaluator = MulticlassClassificationEvaluator(labelCol="Class", predictionCol
 
 # Random Forest
 print("\n   [Model 1] Random Forest Classifier...")
-rf = RandomForestClassifier(labelCol="Class", featuresCol="features", numTrees=50, seed=42)
+rf = RandomForestClassifier(labelCol="Class", featuresCol="features", numTrees=10, seed=42)
 pipeline_rf = Pipeline(stages=[assembler, scaler, rf])
 
 start_time = datetime.now()
@@ -139,7 +139,7 @@ results["models"]["random_forest"] = {
     "precision": round(precision_rf, 6),
     "recall": round(recall_rf, 6),
     "f1_score": round(f1_rf, 6),
-    "num_trees": 50
+    "num_trees": 10
 }
 
 # Logistic Regression

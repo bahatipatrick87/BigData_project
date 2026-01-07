@@ -4,19 +4,25 @@ This directory contains scripts for training and comparing fraud detection model
 
 ## Files
 
-- **train_model.py** - Original simple training script
+- **run_training.sh** - Shortcut script to run the training process
 - **train_model_enhanced.py** - Enhanced training script with detailed metrics and comparison
-- **view_training_results.py** - Utility to display training results in a formatted way
+- **03_model_training.py** - Main training implementation logic
 - **fraud_detection_stream.py** - Real-time fraud detection streaming script
 
 ## Usage
 
 ### 1. Train Models (Enhanced Version)
 
-Run the enhanced training script that compares Random Forest and Logistic Regression:
+Run the training using the shortcut script:
 
 ```bash
-docker exec -it jupyter-spark spark-submit work/train_model_enhanced.py
+./run_training.sh
+```
+
+Or manually:
+
+```bash
+docker exec -it jupyter-spark spark-submit work/03_model_training.py
 ```
 
 This will:

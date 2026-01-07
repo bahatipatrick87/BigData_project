@@ -9,6 +9,8 @@ spark = SparkSession.builder \
     .appName("FraudDetection-Streaming") \
     .config("spark.hadoop.fs.defaultFS", "hdfs://namenode:9000") \
     .config("spark.jars.packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0") \
+    .config("spark.network.timeout", "600s") \
+    .config("spark.executor.heartbeatInterval", "100s") \
     .getOrCreate()
 
 spark.sparkContext.setLogLevel("WARN")
@@ -35,7 +37,7 @@ except:
                 model = PipelineModel.load("hdfs://namenode:9000/fraud/models/rf_model")
                 print("✓ Loaded rf_model (legacy)")
             except:
-                print("❌ No model found in HDFS. Please run train_model.py or train_model_enhanced.py first.")
+                print("❌ No model found in HDFS. Please run ./run_training.sh first.")
                 import sys
                 sys.exit(1)
 
@@ -66,6 +68,8 @@ df_kafka = spark.readStream \
     .option("kafka.bootstrap.servers", "kafka:29092") \
     .option("subscribe", "transactions") \
     .option("failOnDataLoss", "false") \
+    .option("kafka.request.timeout.ms", "120000") \
+    .option("kafka.session.timeout.ms", "60000") \
     .load()
 
 # 3. Parse Data
@@ -139,6 +143,7 @@ def process_batch(batch_df, batch_id):
                 .format("kafka") \
                 .option("kafka.bootstrap.servers", "kafka:29092") \
                 .option("topic", "fraud-alerts") \
+                .option("kafka.request.timeout.ms", "120000") \
                 .save()
         
         # Sink 2: HDFS Archive (all transactions)
