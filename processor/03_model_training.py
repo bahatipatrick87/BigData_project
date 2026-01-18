@@ -56,8 +56,7 @@ assembler = VectorAssembler(inputCols=feature_cols, outputCol="features_raw")
 scaler = StandardScaler(inputCol="features_raw", outputCol="features")
 print(f"   ✓ Feature columns: {len(feature_cols)}")
 
-# --- ENHANCEMENT: Feature Selection (SKIPPED) ---
-# ChiSqSelector requires categorical data or discretized continuous data.
+
 # Since V1-V28 are continuous, this causes OOM and "too many distinct values" errors.
 # We skip it to ensure stability.
 print("\n   [Feature Selection] Skipped (inappropriate for continuous PCA features without binning).")
@@ -178,159 +177,53 @@ results["models"]["logistic_regression"] = {
     "max_iterations": 20
 }
 
-# Confusion Matrix for Logistic Regression
-print("\n   [Confusion Matrix] Calculating for Logistic Regression...")
-cm_df = pred_lr.select("Class", "prediction")
-tp = cm_df.filter((cm_df.Class == 1) & (cm_df.prediction == 1.0)).count()
-tn = cm_df.filter((cm_df.Class == 0) & (cm_df.prediction == 0.0)).count()
-fp = cm_df.filter((cm_df.Class == 0) & (cm_df.prediction == 1.0)).count()
-fn = cm_df.filter((cm_df.Class == 1) & (cm_df.prediction == 0.0)).count()
+# --- ENHANCEMENT: Confusion Matrix ---
+print("\n   [Evaluation] Calculating Confusion Matrices...")
+def get_confusion_matrix(predictions):
+    tp = predictions.filter("prediction = 1 AND Class = 1").count()
+    fp = predictions.filter("prediction = 1 AND Class = 0").count()
+    fn = predictions.filter("prediction = 0 AND Class = 1").count()
+    tn = predictions.filter("prediction = 0 AND Class = 0").count()
+    return {"tp": tp, "fp": fp, "fn": fn, "tn": tn}
 
-print(f"      ✓ TP: {tp}, TN: {tn}, FP: {fp}, FN: {fn}")
+results["models"]["random_forest"]["confusion_matrix"] = get_confusion_matrix(pred_rf)
+results["models"]["logistic_regression"]["confusion_matrix"] = get_confusion_matrix(pred_lr)
+print("      ✓ Confusion matrices generated.")
 
-results["models"]["logistic_regression"]["confusion_matrix"] = {
-    "tp": tp,
-    "tn": tn,
-    "fp": fp,
-    "fn": fn
-}
+# 5. Model Comparison & Best Model Selection
+print("\n[5/6] Comparing Models...")
+best_name = "logistic_regression" if auc_lr > auc_rf else "random_forest"
+best_model = model_lr if auc_lr > auc_rf else model_rf
+best_auc = max(auc_lr, auc_rf)
 
-# Generate Text Report for Confusion Matrix
-cm_report = f"""
-CONFUSION MATRIX - LOGISTIC REGRESSION
-======================================
-Timestamp: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-Model: Logistic Regression
+# Store outcomes in the results dictionary for the Dashboard
+results["best_model"] = {"name": best_name, "auc_roc": round(best_auc, 4)}
 
-                 Predicted: NO (0)   | Predicted: YES (1)
-               -----------------------------------------
-Actual: NO (0) | TN: {tn:<15} | FP: {fp:<15}
-               -----------------------------------------
-Actual: YES (1)| FN: {fn:<15} | TP: {tp:<15}
-               -----------------------------------------
-
-Metrics:
-- Precision: {tp / (tp + fp) if (tp + fp) > 0 else 0:.4f}
-- Recall:    {tp / (tp + fn) if (tp + fn) > 0 else 0:.4f}
-======================================
-"""
-
-# Save report
-try:
-    with open("/home/jovyan/work/confusion_matrix.txt", "w") as f:
-        f.write(cm_report)
-    print("      ✓ Confusion matrix saved to /home/jovyan/work/confusion_matrix.txt")
-except Exception as e:
-    print(f"      ✗ Failed to save confusion matrix report: {e}")
-
-# 5. Model Comparison
-print("\n[5/6] Model Comparison:")
-print("\n" + "="*80)
-print(f"{'Metric':<25} {'Random Forest':<20} {'Logistic Regression':<20} {'Winner'}")
-print("="*80)
-
-metrics = [
-    ("AUC-ROC", auc_rf, auc_lr),
-    ("AUC-PR", pr_rf, pr_lr),
-    ("Accuracy", accuracy_rf, accuracy_lr),
-    ("Precision", precision_rf, precision_lr),
-    ("Recall", recall_rf, recall_lr),
-    ("F1-Score", f1_rf, f1_lr),
-    ("Training Time (s)", rf_train_time, lr_train_time)
-]
-
-comparison_results = {}
-for metric_name, rf_val, lr_val in metrics:
-    if metric_name == "Training Time (s)":
-        winner = "RF" if rf_val < lr_val else "LR"  # Lower is better for time
-        comparison_results[metric_name.lower().replace(" ", "_").replace("(", "").replace(")", "")] = {
-            "random_forest": round(rf_val, 4),
-            "logistic_regression": round(lr_val, 4),
-            "winner": "Random Forest" if winner == "RF" else "Logistic Regression",
-            "difference": round(abs(rf_val - lr_val), 4)
-        }
-    else:
-        winner = "RF" if rf_val > lr_val else "LR"  # Higher is better for performance metrics
-        comparison_results[metric_name.lower().replace("-", "_")] = {
-            "random_forest": round(rf_val, 6),
-            "logistic_regression": round(lr_val, 6),
-            "winner": "Random Forest" if winner == "RF" else "Logistic Regression",
-            "difference": round(abs(rf_val - lr_val), 6)
-        }
-    print(f"{metric_name:<25} {rf_val:<20.6f} {lr_val:<20.6f} {winner}")
-
-print("="*80)
-
-results["comparison"] = comparison_results
-
-# 6. Save Best Model
-best_model = model_rf if auc_rf > auc_lr else model_lr
-best_name = "random_forest" if auc_rf > auc_lr else "logistic_regression"
-best_auc = auc_rf if auc_rf > auc_lr else auc_lr
-
-print(f"\n[6/6] Saving best model...")
-print(f"   ✓ Best model: {best_name.upper()} (AUC-ROC: {best_auc:.6f})")
-
-results["best_model"] = {
-    "name": best_name,
-    "auc_roc": round(best_auc, 6),
-    "improvement_over_other": round(abs(auc_rf - auc_lr), 6)
-}
-
-# Save model to HDFS with retry logic for safe mode
+# 6. Save Best Model to HDFS (for Streaming Job)
+print(f"\n[6/6] Saving best model: {best_name.upper()}...")
 model_path = f"hdfs://namenode:9000/fraud/models/{best_name}_model"
-max_retries = 5
-retry_delay = 5
-
-for attempt in range(max_retries):
-    try:
-        best_model.write().overwrite().save(model_path)
-        print(f"   ✓ Model saved to: {model_path}")
-        break
-    except Exception as e:
-        error_msg = str(e)
-        if "SafeModeException" in error_msg or "safe mode" in error_msg.lower():
-            if attempt < max_retries - 1:
-                print(f"   ⚠ HDFS in safe mode, waiting {retry_delay} seconds (attempt {attempt + 1}/{max_retries})...")
-                import time
-                time.sleep(retry_delay)
-                continue
-            else:
-                print(f"   ✗ Failed to save model after {max_retries} attempts due to HDFS safe mode")
-                print(f"   💡 Please wait for HDFS safe mode to exit, then run:")
-                print(f"      docker exec namenode hdfs dfsadmin -safemode leave")
-                raise
-        else:
-            # Other errors - re-raise immediately
-            raise
-
-# Save results to JSON file
-output_file = "/home/jovyan/work/training_results.json"
 try:
-    with open(output_file, 'w') as f:
-        json.dump(results, f, indent=4)
-    print(f"\n   ✓ Results saved to: {output_file}")
+    best_model.write().overwrite().save(model_path)
+    print(f"   ✓ Model saved to HDFS: {model_path}")
 except Exception as e:
-    print(f"\n   ✗ Could not save results file: {e}")
-    # Try alternative path
-    try:
-        output_file = "training_results.json"
-        with open(output_file, 'w') as f:
-            json.dump(results, f, indent=4)
-        print(f"   ✓ Results saved to: {output_file}")
-    except Exception as e2:
-        print(f"   ✗ Could not save results: {e2}")
+    print(f"   ⚠ Note: Could not save to HDFS (Check if HDFS is in Safe Mode). Error: {e}")
 
-# Generate detailed report
+# Save results JSON (for Dashboard Sidebar stats)
+try:
+    with open("/home/jovyan/work/training_results.json", "w") as f:
+        json.dump(results, f, indent=4)
+    print("   ✓ Stats saved to training_results.json")
+except:
+    pass
+
+# Final Summary
 print("\n" + "="*80)
 print("TRAINING SUMMARY")
 print("="*80)
-print(f"\n✓ Training completed successfully at {results['timestamp']}")
-print(f"✓ Dataset: {total_records:,} transactions ({fraud_count:,} fraud cases)")
-print(f"✓ Models trained: Random Forest & Logistic Regression")
-print(f"✓ Best model: {best_name.upper()}")
-print(f"✓ Best AUC-ROC: {best_auc:.6f}")
-print(f"\n✓ All results saved to: {output_file}")
+print(f"Random Forest AUC-ROC:      {auc_rf:.4f}")
+print(f"Logistic Regression AUC-ROC: {auc_lr:.4f}")
+print("-" * 80)
+print(f"WINNER: {best_name.upper()} (Used for real-time detection)")
 print("="*80 + "\n")
 
 spark.stop()

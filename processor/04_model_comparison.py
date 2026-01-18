@@ -9,7 +9,7 @@ def main():
         if os.path.exists(f"processor/{RESULTS_PATH}"):
             path = f"processor/{RESULTS_PATH}"
         else:
-            print("❌ No training results found.")
+            print(" No training results found.")
             return
     else:
         path = RESULTS_PATH
@@ -26,7 +26,7 @@ def main():
         print(f"  LR: {details['logistic_regression']}")
         print(f"  Winner: {details['winner']}")
 
-    print("\n✅ Comparison Complete.")
+    print("\n Comparison Complete.")
 
 if __name__ == "__main__":
     main()

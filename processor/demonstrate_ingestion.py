@@ -4,7 +4,7 @@ import datetime
 
 # Configuration
 KAFKA_TOPIC = "transactions"
-KAFKA_BROKER = "localhost:9092"  # External port mapped in docker-compose
+KAFKA_BROKER = "localhost:9093"  # External port mapped in docker-compose
 
 print("="*60)
 print("       KAFKA DATA INGESTION DEMO")
@@ -39,4 +39,4 @@ except KeyboardInterrupt:
     print("\n\nStopped.")
 except Exception as e:
     print(f"\nError: {e}")
-    print("Ensure you are running this from outside Docker (host machine) and Kafka is exposed on port 9092.")
+    print("Ensure you are running this from outside Docker (host machine) and Kafka is exposed on port 9093.")

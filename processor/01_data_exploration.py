@@ -11,13 +11,13 @@ def main():
     for p in paths:
         try:
             df = spark.read.csv(p, header=True, inferSchema=True)
-            print(f"✅ Loaded data from {p}")
+            print(f" Loaded data from {p}")
             break
         except:
             continue
             
     if df is None:
-        print("❌ Data not found.")
+        print(" Data not found.")
         return
 
     print("--- Schema ---")

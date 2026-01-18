@@ -9,7 +9,7 @@ echo -e "${CYAN}🚀 Starting the Big Data Fraud Detection Project...${NC}"
 
 # 1. Reset Environment (Clear checkpoints to avoid errors)
 echo -e "${GREEN}[1/4] Cleaning up old data...${NC}"
-docker exec namenode hdfs dfs -rm -r -f /fraud/checkpoints/streaming_job
+docker exec namenode hdfs dfs -rm -r -f /fraud/checkpoints/master
 docker cp /Users/bahatipatrick/big_data/producer/demo_producer.py producer-fraud:/app/demo_producer.py
 # Fix MapReduce files just in case
 docker cp /Users/bahatipatrick/big_data/processor/mapreduce/mapper.py namenode:/tmp/mapreduce/mapper.py

@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 KAFKA_BROKER = os.environ.get('KAFKA_BROKER', 'kafka:29092')
 TOPIC = 'fraud-alerts'
-THRESHOLD_AMOUNT = 1000.0
+THRESHOLD_AMOUNT = 500.0
 
 def start_notification_service():
     logger.info(f"Starting Notification Service...")

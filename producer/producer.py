@@ -48,12 +48,12 @@ while producer is None and retry_count < MAX_RETRIES:
             time.sleep(RETRY_DELAY)
 
 if producer is None:
-    print("❌ Failed to connect to Kafka after maximum retries. Exiting.")
+    print(" Failed to connect to Kafka after maximum retries. Exiting.")
     sys.exit(1)
 
 # Load Data
 if not os.path.exists(DATA_FILE):
-    print(f"❌ Data file not found: {DATA_FILE}")
+    print(f" Data file not found: {DATA_FILE}")
     sys.exit(1)
 
 try:
@@ -61,7 +61,7 @@ try:
     df = pd.read_csv(DATA_FILE)
     print(f"✓ Loaded {len(df):,} records")
 except Exception as e:
-    print(f"❌ Error loading data file: {e}")
+    print(f" Error loading data file: {e}")
     sys.exit(1)
 
 # Verify topic exists or create it (Kafka will auto-create if auto.create.topics.enable=true)
@@ -135,7 +135,7 @@ except KeyboardInterrupt:
     producer.flush(timeout=10)
     print(f"Sent {sent_count:,} transactions before interruption")
 except Exception as e:
-    print(f"\n❌ Unexpected error during streaming: {e}")
+    print(f"\n Unexpected error during streaming: {e}")
     producer.flush(timeout=10)
 finally:
     producer.close()

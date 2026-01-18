@@ -1,5 +1,6 @@
 import streamlit as st
 import plotly.graph_objects as go
+import plotly.express as px
 from kafka import KafkaConsumer
 import json
 import pandas as pd
@@ -12,7 +13,7 @@ from streamlit.runtime.scriptrunner import add_script_run_ctx
 # ---------------------------------------------------------
 # 1. PAGE CONFIGURATION
 # ---------------------------------------------------------
-st.set_page_config(page_title="Fraud Detection Dashboard", layout="wide", page_icon="🚨")
+st.set_page_config(page_title="Fraud Detection Dashboard", layout="wide")
 
 # Load Premium CSS
 if os.path.exists('style.css'):
@@ -23,16 +24,38 @@ else:
     <style>
     .stApp { background: #0e1117; color: white; }
     .metric-container { 
-        background: rgba(0, 0, 0, 0.7); 
+        background: rgba(17, 25, 40, 0.75); 
         padding: 25px; 
-        border-radius: 15px; 
+        border-radius: 12px; 
+        border: 1px solid rgba(255, 255, 255, 0.125);
+        backdrop-filter: blur(16px) saturate(180%);
+        margin-bottom: 20px;
+    }
+    .chart-container {
+        background: rgba(17, 25, 40, 0.5);
+        border-radius: 12px;
+        padding: 20px;
         border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+    [data-testid="stMetricValue"] {
+        font-size: 2rem !important;
+    }
+    /* Critical Alert Pulse */
+    @keyframes alert-pulse {
+        0% { border-color: #ff4b4b; box-shadow: 0 0 0 0 rgba(255, 75, 75, 0.4); }
+        70% { border-color: #ff4b4b; box-shadow: 0 0 0 10px rgba(255, 75, 75, 0); }
+        100% { border-color: #ff4b4b; box-shadow: 0 0 0 0 rgba(255, 75, 75, 0); }
+    }
+    .critical-banner {
+        animation: alert-pulse 2s infinite;
+        border: 2px solid #ff4b4b;
     }
     </style>
     """, unsafe_allow_html=True)
 
-st.title("🚨 Real-Time Fraud Detection Dashboard")
+st.title("Real-Time Fraud Detection Dashboard")
 
 # ---------------------------------------------------------
 # 2. STATE & KAFKA SETUP
@@ -43,6 +66,7 @@ TOPIC = 'fraud-alerts'
 if 'fraud_count' not in st.session_state: st.session_state['fraud_count'] = 0
 if 'fraud_amount' not in st.session_state: st.session_state['fraud_amount'] = 0.0
 if 'total_txns' not in st.session_state: st.session_state['total_txns'] = 0
+if 'total_processed' not in st.session_state: st.session_state['total_processed'] = 0
 if 'alerts' not in st.session_state: st.session_state['alerts'] = []
 if 'kafka_queue' not in st.session_state: st.session_state['kafka_queue'] = queue.Queue()
 if 'consumer_running' not in st.session_state: st.session_state['consumer_running'] = False
@@ -114,6 +138,7 @@ while alerts_processed < 50:
         st.session_state['alerts'].insert(0, new_alert)
         if len(st.session_state['alerts']) > 50: st.session_state['alerts'].pop()
         alerts_processed += 1
+        st.session_state['total_processed'] += 1  # Track all processed transactions
         
         # Check for Critical Alert Trigger (> 500)
         amt_val = float(alert.get('amount', 0))
@@ -137,7 +162,7 @@ if st.session_state['active_critical_alert']:
             background-color: #ff4b4b; color: white; padding: 10px; border-radius: 8px; 
             text-align: center; margin-bottom: 10px; animation: pulse 2s infinite; border: 2px solid white;
         ">
-            <h2 style="margin:0; font-size: 1.8em;">🚨 FRAUD DETECTED 🚨</h2>
+            <h2 style="margin:0; font-size: 1.8em;">🚨 CRITICAL FRAUD DETECTED 🚨</h2>
             <h3 style="margin:5px 0; font-size: 1.4em;">Amount: {active_alert['amount']}</h3>
             <p style="margin:0; font-size: 1em;">Transaction ID: {active_alert['transaction_id']}</p>
         </div>
@@ -154,18 +179,23 @@ if st.session_state['active_critical_alert']:
         should_play = st.session_state.get('audio_enabled', False)
 
         if should_play:
-            st.session_state['last_played_audio_id'] = active_alert['transaction_id']
-            # Using a more standard way to inject sound that might be cleaner
+            # We embed a timestamp in a comment to force the HTML content to be 'new' 
+            # so the browser re-evaluates the script and plays the sound again.
             st.components.v1.html(
                 f"""
-                <audio autoplay>
+                <!-- Refresh ID: {time.time()} -->
+                <audio id="alert-sound" autoplay>
                     <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
                 </audio>
                 <script>
-                    console.log("Playing sound for alert: {active_alert['transaction_id']}");
+                    var audio = document.getElementById('alert-sound');
+                    audio.volume = 0.5;
+                    audio.play().catch(function(error) {{
+                        console.log("Autoplay blocked or failed:", error);
+                    }});
                 </script>
                 """,
-                height=0,
+                height=0
             )
         
         if st.button("ACKNOWLEDGE & DISMISS ALERT", type="primary", use_container_width=True):
@@ -175,7 +205,7 @@ if st.session_state['active_critical_alert']:
 # ---------------------------------------------------------
 # 5. SIDEBAR
 # ---------------------------------------------------------
-st.sidebar.title("💎 System Monitor")
+st.sidebar.title("System Monitor")
 
 
 if kafka_status:
@@ -196,7 +226,7 @@ for name, port in services.items():
 
 st.sidebar.markdown("---")
 # Active Model Stats (Text)
-st.sidebar.subheader("🤖 Active Model")
+st.sidebar.subheader("Active Model")
 try:
     if 'results' not in locals() or results is None:
         results_paths = [
@@ -227,10 +257,11 @@ except Exception:
     st.sidebar.warning("⚠️ Could not load model stats")
 
 st.sidebar.markdown("---")
-if st.sidebar.button("🔔 Test Notification"):
+if st.sidebar.button("Test Notification"):
+    import random
     fake_alert = {
         'transaction_id': f'TEST-{int(time.time())}',
-        'amount': 5000.00,
+        'amount': round(random.uniform(501, 2500), 2),
         'fraud_probability': 0.99,
         'timestamp': time.strftime("%Y-%m-%d %H:%M:%S")
     }
@@ -243,22 +274,26 @@ if st.sidebar.button("🔔 Test Notification"):
 
 # --- ALERT CONTROL CENTER ---
 st.sidebar.markdown("---")
-st.sidebar.markdown("### 🔔 Alert Control Center")
+st.sidebar.markdown("### Alert Control Center")
 
 # Visual Toggle
-audio_on = st.sidebar.toggle("🔊 Enable Audio Alerts", value=st.session_state.get('audio_enabled', False), help="When enabled, you will hear a ping sound for every high-risk fraud detected.")
+audio_on = st.sidebar.toggle("Enable Audio Alerts", value=st.session_state.get('audio_enabled', False), help="When enabled, you will hear a ping sound for every high-risk fraud detected.")
 st.session_state['audio_enabled'] = audio_on
 
 if st.session_state['audio_enabled']:
     st.sidebar.success("Sound: ON")
-    if st.sidebar.button("🎵 Preview Ping"):
+    if st.sidebar.button("Preview Ping"):
         st.components.v1.html(
-            """
-            <audio autoplay>
+            f"""
+            <!-- Preview ID: {time.time()} -->
+            <audio id="preview-sound" autoplay>
                 <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
             </audio>
+            <script>
+                document.getElementById('preview-sound').play();
+            </script>
             """,
-            height=0,
+            height=0
         )
 else:
     st.sidebar.info("Sound: MUTED 🔇")
@@ -313,25 +348,32 @@ def load_batch_data():
 batch_data = load_batch_data()
 
 # --- TOP METRICS ---
-col1, col2, col3, col4 = st.columns(4)
-col1.metric("Total Frauds", st.session_state['fraud_count'])
-col2.metric("Fraud Amount", f"${st.session_state['fraud_amount']:,.2f}")
-amt = st.session_state['fraud_amount']
-cnt = st.session_state['fraud_count']
-col3.metric("Live Avg Amount", f"${(amt/cnt) if cnt>0 else 0:,.2f}")
-col4.metric("Rate", f"{(cnt/max(1,st.session_state['total_txns'])*100):.4f}%")
+with st.container():
+    col1, col2, col3, col4 = st.columns(4)
+    with col1:
+        st.metric("Total Frauds", st.session_state['fraud_count'], delta_color="inverse")
+    with col2:
+        st.metric("Fraud Amount", f"${st.session_state['fraud_amount']:,.2f}")
+    with col3:
+        amt = st.session_state['fraud_amount']
+        cnt = st.session_state['fraud_count']
+        st.metric("Live Avg Amount", f"${(amt/cnt) if cnt>0 else 0:,.2f}")
+    with col4:
+        st.metric("Processed", f"{st.session_state['total_processed']:,}")
 
 # --- COMPARISON BANNER (Batch vs Speed) ---
 if batch_data and batch_data[1]['count'] > 0:
-    hist_avg = batch_data[1]['avg']
-    live_avg = (amt/cnt) if cnt>0 else 0.0
-    delta = live_avg - hist_avg
-    
-    st.markdown("### 🏛️ Lambda Architecture Insights")
-    m1, m2, m3 = st.columns(3)
-    m1.metric("🔥 Speed Layer (Live Avg)", f"${live_avg:,.2f}")
-    m2.metric("📜 Batch Layer (Historical Avg)", f"${hist_avg:,.2f}", delta=f"${delta:,.2f}", delta_color="inverse")
-    m3.info("Historical data processed via Hadoop MapReduce")
+    st.markdown("<br>", unsafe_allow_html=True)
+    with st.container():
+        st.markdown("### Lambda Architecture Insights")
+        m_col1, m_col2, m_col3 = st.columns(3)
+        hist_avg = batch_data[1]['avg']
+        live_avg = (amt/cnt) if cnt>0 else 0.0
+        delta = live_avg - hist_avg
+        
+        m_col1.metric("Speed Layer (Live)", f"${live_avg:,.2f}")
+        m_col2.metric("Batch Layer (Historical)", f"${hist_avg:,.2f}", delta=f"${delta:,.2f}", delta_color="inverse")
+        m_col3.info("Historical data processed via Hadoop MapReduce")
 
 st.markdown("---")
 
@@ -354,43 +396,75 @@ except:
     results = None
 
 # Charts layout
+st.markdown("---")
 chart_col1, chart_col2 = st.columns(2)
 
 with chart_col1:
-    st.subheader("📊 Model Performance")
-    if results and 'logistic_regression' in results.get('models', {}):
-        cm = results['models']['logistic_regression'].get('confusion_matrix')
-        if cm:
-            z = [[cm['tn'], cm['fp']], [cm['fn'], cm['tp']]]
-            x = ['Normal', 'Fraud']
-            y = ['Normal', 'Fraud']
+    with st.container():
+        st.subheader("Model Performance")
+        if results and len(results.get('models', {})) > 1:
+            # Model Comparison Bar Chart
+            metrics_data = []
+            for model_name, model_data in results['models'].items():
+                for metric in ['accuracy', 'precision', 'recall', 'f1_score']:
+                    if metric in model_data:
+                        metrics_data.append({
+                            'Model': model_name.replace('_', ' ').title(),
+                            'Metric': metric.replace('_', ' ').upper(),
+                            'Score': model_data[metric]
+                        })
             
-            # Custom Dark Heatmap
-            fig_cm = go.Figure(data=go.Heatmap(
-                z=z, x=x, y=y, 
-                colorscale=[[0, '#1E1E1E'], [0.0001, '#2ecc71'], [1, '#e74c3c']], # Custom scale
-                text=[[f"TN: {z[0][0]}", f"FP: {z[0][1]}"], [f"FN: {z[1][0]}", f"TP: {z[1][1]}"]],
-                texttemplate="%{text}",
-                showscale=False
-            ))
-            fig_cm.update_layout(
-                height=300, 
-                margin=dict(l=10, r=10, t=30, b=10),
-                paper_bgcolor='rgba(0,0,0,0)', 
-                plot_bgcolor='rgba(0,0,0,0)',
-                font=dict(color="white"),
-                title="Confusion Matrix",
-                xaxis_title="Predicted",
-                yaxis_title="Actual"
-            )
-            st.plotly_chart(fig_cm, use_container_width=True)
+            if metrics_data:
+                df_metrics = pd.DataFrame(metrics_data)
+                fig_comparison = px.bar(
+                    df_metrics, 
+                    x='Metric', 
+                    y='Score', 
+                    color='Model',
+                    barmode='group', 
+                    title="Model Comparison Matrix",
+                    color_discrete_map={
+                        'Random Forest': '#3498db',
+                        'Logistic Regression': '#e74c3c'
+                    }
+                )
+                fig_comparison.update_layout(
+                    height=300,
+                    margin=dict(l=10, r=10, t=40, b=10),
+                    paper_bgcolor='rgba(0,0,0,0)',
+                    plot_bgcolor='rgba(0,0,0,0)',
+                    font=dict(color="white"),
+                    yaxis=dict(range=[0.8, 1.0])
+                )
+                st.plotly_chart(fig_comparison, use_container_width=True)
+            
+            # Add Confusion Matrix for Best Model
+            best_model_key = results['best_model']['name']
+            cm = results['models'][best_model_key].get('confusion_matrix')
+            if cm:
+                st.markdown(f"**Confusion Matrix ({best_model_key.replace('_', ' ').title()})**")
+                z = [[cm['tn'], cm['fp']], [cm['fn'], cm['tp']]]
+                x_labels = ['Normal', 'Fraud']
+                y_labels = ['Normal', 'Fraud']
+                fig_cm = go.Figure(data=go.Heatmap(
+                    z=z, x=x_labels, y=y_labels, 
+                    colorscale='RdBu_r',
+                    text=[[f"TN: {z[0][0]}", f"FP: {z[0][1]}"], [f"FN: {z[1][0]}", f"TP: {z[1][1]}"]],
+                    texttemplate="%{text}",
+                    showscale=False
+                ))
+                fig_cm.update_layout(
+                    height=200, margin=dict(l=0, r=0, t=0, b=0),
+                    paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
+                    font=dict(color="white"),
+                    xaxis_title="Predicted", yaxis_title="Actual"
+                )
+                st.plotly_chart(fig_cm, use_container_width=True)
         else:
-            st.info("Confusion matrix data missing.")
-    else:
-        st.info("Train the model to see performance stats.")
+            st.info("Train the model to see performance stats.")
 
 with chart_col2:
-    st.subheader("📈 Fraud Trend Analysis")
+    st.subheader("Fraud Trend Analysis")
     if st.session_state['alerts']:
         df_trend = pd.DataFrame(st.session_state['alerts'])
         # Convert amount string to float
@@ -426,7 +500,7 @@ with chart_col2:
 # 6b. LIVE ALERTS FEED
 # ---------------------------------------------------------
 st.markdown("---")
-st.subheader("🚨 Live Alerts Feed")
+st.subheader("Live Alerts Feed")
 if st.session_state['alerts']:
     st.dataframe(pd.DataFrame(st.session_state['alerts']), use_container_width=True, hide_index=True)
 else:
@@ -435,18 +509,14 @@ else:
 # ---------------------------------------------------------
 # 7. NOTIFICATIONS (SINGLE TOAST) & AUTO-REFRESH
 # ---------------------------------------------------------
-# Show only ONE toast for the latest significant alert (> 500)
+# Show toast for the latest significant alert (> 500)
 if 'latest_sig_alert' in st.session_state and st.session_state['latest_sig_alert']:
     latest = st.session_state['latest_sig_alert']
-    if latest['transaction_id'] != st.session_state.get('last_toasted_id'):
-        st.session_state['last_toasted_id'] = latest['transaction_id']
-        val = float(latest['amount'].replace('$','').replace(',',''))
-        
+    # Only toast if we haven't toasted THIS specific alert ID yet
+    if st.session_state.get('last_toasted_id') != latest['transaction_id']:
         msg = f"Amt: {latest['amount']} | Prob: {latest['probability']}"
-        if val > 1500:
-            st.toast(f"🚨 ULTRA CRITICAL: {msg}\nID: {latest['transaction_id']}", icon='🛑')
-        else:
-            st.toast(f"🛑 CRITICAL FRAUD: {msg}\nID: {latest['transaction_id']}", icon='🚨')
+        st.toast(f"🚨 CRITICAL FRAUD DETECTED: {msg}\nID: {latest['transaction_id']}", icon='🚨')
+        st.session_state['last_toasted_id'] = latest['transaction_id']
 
 # Footer / Auto-refresh
 st.markdown("---")

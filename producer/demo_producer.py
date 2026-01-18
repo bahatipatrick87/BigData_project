@@ -11,7 +11,7 @@ KAFKA_BROKER = os.environ.get('KAFKA_BROKER', 'localhost:9092')
 TOPIC = 'transactions'
 DATA_FILE = '/data/creditcard.csv'
 
-print("🚀 Starting DEMO Producer (Classy Mode)...")
+print(" Starting DEMO Producer (Classy Mode)...")
 print("   > This script prioritizes FRAUD to show off the dashboard.")
 
 # Wait for Kafka
@@ -22,14 +22,14 @@ while producer is None:
             bootstrap_servers=[KAFKA_BROKER],
             value_serializer=lambda v: json.dumps(v).encode('utf-8')
         )
-        print("   ✅ Connected to Kafka.")
+        print("    Connected to Kafka.")
     except Exception as e:
         print("   ⏳ Waiting for Kafka...")
         time.sleep(2)
 
 # Load Data
 if not os.path.exists(DATA_FILE):
-    print("   ❌ Data file not found!")
+    print("    Data file not found!")
     exit(1)
 
 df = pd.read_csv(DATA_FILE)
@@ -37,7 +37,7 @@ df = pd.read_csv(DATA_FILE)
 df_fraud = df[df['Class'] == 1]
 df_normal = df[df['Class'] == 0]
 
-print(f"   📊 Loaded {len(df_fraud)} fraud records and {len(df_normal)} normal records.")
+print(f"    Loaded {len(df_fraud)} fraud records and {len(df_normal)} normal records.")
 print("   🔥 Sending data now! Watch your dashboard.")
 
 while True:
