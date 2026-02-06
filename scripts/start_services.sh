@@ -32,7 +32,7 @@ echo ""
 echo "Step 2: Waiting for Kafka to be ready..."
 KAFKA_READY=0
 for i in {1..30}; do
-    if docker exec kafka-fraud kafka-broker-api-versions --bootstrap-server localhost:9092 > /dev/null 2>&1; then
+    if docker exec kafka-fraud kafka-broker-api-versions --bootstrap-server kafka:29092 > /dev/null 2>&1; then
         echo "✓ Kafka is ready"
         KAFKA_READY=1
         break
@@ -49,13 +49,13 @@ fi
 echo ""
 echo "Step 3: Ensuring Kafka topics exist..."
 docker exec kafka-fraud kafka-topics --create --if-not-exists \
-    --bootstrap-server localhost:9092 \
+    --bootstrap-server kafka:29092 \
     --partitions 1 \
     --replication-factor 1 \
     --topic transactions 2>/dev/null || true
 
 docker exec kafka-fraud kafka-topics --create --if-not-exists \
-    --bootstrap-server localhost:9092 \
+    --bootstrap-server kafka:29092 \
     --partitions 1 \
     --replication-factor 1 \
     --topic fraud-alerts 2>/dev/null || true

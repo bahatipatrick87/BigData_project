@@ -23,7 +23,7 @@ try:
         best_model_name = results.get("best_model", {}).get("name", "logistic_regression")
         print(f"📖 Configuration: Using best model '{best_model_name}'", flush=True)
 except Exception as e:
-    print(f"⚠️ Could not read training_results.json: {e}")
+    print(f" Could not read training_results.json: {e}")
     best_model_name = "logistic_regression"
 
 model_path = f"hdfs://namenode:9000/fraud/models/{best_model_name}_model"
@@ -31,9 +31,9 @@ print(f"📂 Loading Model from: {model_path}...", flush=True)
 
 try:
     model = PipelineModel.load(model_path)
-    print(f"✅ Model Loaded Successfully: {best_model_name}", flush=True)
+    print(f" Model Loaded Successfully: {best_model_name}", flush=True)
 except Exception as e:
-    print(f"❌ CRITICAL ERROR: Could not load model from {model_path}", flush=True)
+    print(f" CRITICAL ERROR: Could not load model from {model_path}", flush=True)
     print(f"Error details: {e}", flush=True)
     sys.exit(1)
 
@@ -102,7 +102,7 @@ def process_batch(batch_df, batch_id):
             .save("hdfs://namenode:9000/fraud/archive")
 
 # Start the stream
-print("🚀 STREAMING STARTED - Monitoring Kafka topic 'transactions'...", flush=True)
+print("STREAMING STARTED - Monitoring Kafka topic 'transactions'...", flush=True)
 
 query = predictions.writeStream \
     .foreachBatch(process_batch) \

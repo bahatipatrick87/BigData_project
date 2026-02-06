@@ -1,8 +1,8 @@
 {
-    "timestamp": "2026-01-18 10:57:36",
+    "timestamp": "2026-02-03 09:01:46",
     "models": {
         "random_forest": {
-            "training_time_seconds": 8.14,
+            "training_time_seconds": 5.9,
             "auc_roc": 0.9446,
             "auc_pr": 0.774041,
             "accuracy": 0.999206,
@@ -18,7 +18,7 @@
             }
         },
         "logistic_regression": {
-            "training_time_seconds": 4.67,
+            "training_time_seconds": 3.65,
             "auc_roc": 0.969514,
             "auc_pr": 0.717394,
             "accuracy": 0.999153,
